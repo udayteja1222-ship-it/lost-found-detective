@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated campus user profile with role and verification status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["student", "faculty", "staff", "admin"] },
+        "campusDepartment": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "emailVerified": { "type": "boolean" },
+        "campusVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "emailVerified", "campusVerified", "createdAt", "updatedAt"]
+    },
+    "LostItem": {
+      "title": "LostItem",
+      "description": "Public-safe lost item report record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "lastSeenDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "lastSeenLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "color": { "type": "string", "maxLength": 60 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "aiVisualTags": { "type": "array", "description": "Up to 8 AI-extracted visual tags" },
+        "aiSummary": { "type": "string", "maxLength": 600 },
+        "aiMode": { "type": "string", "enum": ["gemini-ai", "heuristic-fallback", "pending"] },
+        "status": { "type": "string", "enum": ["Lost", "Matching", "Verification Pending", "Approved", "Recovered", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "itemName", "category", "description", "lastSeenDate", "lastSeenLocation", "aiMode", "status", "createdAt", "updatedAt"]
+    },
+    "PrivateItemDetails": {
+      "title": "PrivateItemDetails",
+      "description": "Isolated private identifying details and contact preferences for lost or found items.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "identifyingDetails": { "type": "string", "maxLength": 1500 },
+        "contactPreference": { "type": "string", "maxLength": 80 },
+        "contactValue": { "type": "string", "maxLength": 160 },
+        "custodyLocation": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "identifyingDetails", "createdAt", "updatedAt"]
+    },
+    "FoundItem": {
+      "title": "FoundItem",
+      "description": "Public-safe found item report record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "visibleCharacteristics": { "type": "string", "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "foundDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "foundLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "custodyStatus": { "type": "string", "maxLength": 120 },
+        "color": { "type": "string", "maxLength": 60 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "aiVisualTags": { "type": "array", "description": "Up to 8 AI-extracted visual tags" },
+        "aiSummary": { "type": "string", "maxLength": 600 },
+        "aiMode": { "type": "string", "enum": ["gemini-ai", "heuristic-fallback", "pending"] },
+        "status": { "type": "string", "enum": ["Found", "Matching", "Verification Pending", "Approved", "Recovered", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "itemName", "category", "description", "foundDate", "foundLocation", "custodyStatus", "aiMode", "status", "createdAt", "updatedAt"]
+    },
+    "AiMatch": {
+      "title": "AiMatch",
+      "description": "AI detective match candidate linking a lost item and found item with multi-agent confidence scores.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundReporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemName": { "type": "string", "maxLength": 120 },
+        "foundItemName": { "type": "string", "maxLength": 120 },
+        "lostImageUrl": { "type": "string", "maxLength": 500 },
+        "foundImageUrl": { "type": "string", "maxLength": 500 },
+        "confidenceScore": { "type": "number" },
+        "categoryScore": { "type": "number" },
+        "descriptionScore": { "type": "number" },
+        "visualScore": { "type": "number" },
+        "locationScore": { "type": "number" },
+        "timeScore": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 1200 },
+        "analysisMode": { "type": "string", "enum": ["gemini-ai", "heuristic-fallback"] },
+        "status": { "type": "string", "enum": ["Matching", "Verification Pending", "Approved", "Disputed", "Rejected", "Recovered"] },
+        "verificationQuestions": { "type": "array", "description": "Up to 5 generated ownership questions" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "lostItemId", "foundItemId", "lostOwnerUid", "foundReporterUid", "confidenceScore", "explanation", "analysisMode", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationSubmission": {
+      "title": "VerificationSubmission",
+      "description": "Claimant ownership verification answers and review decision.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questions": { "type": "array" },
+        "answers": { "type": "array" },
+        "aiEvaluationScore": { "type": "number" },
+        "aiEvaluationNotes": { "type": "string", "maxLength": 1000 },
+        "aiEvaluationMode": { "type": "string", "enum": ["gemini-ai", "heuristic-fallback"] },
+        "status": { "type": "string", "enum": ["Pending Review", "Needs Admin Review", "Approved", "Rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "matchId", "claimantUid", "lostItemId", "foundItemId", "questions", "answers", "aiEvaluationScore", "aiEvaluationMode", "status", "createdAt", "updatedAt"]
+    },
+    "RecoveryRequest": {
+      "title": "RecoveryRequest",
+      "description": "Private handover coordination after ownership verification approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pickupLocation": { "type": "string", "maxLength": 200 },
+        "pickupInstructions": { "type": "string", "maxLength": 600 },
+        "ownerConfirmed": { "type": "boolean" },
+        "finderConfirmed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Approved", "Owner Confirmed", "Finder Confirmed", "Recovered", "Disputed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "matchId", "lostItemId", "foundItemId", "ownerUid", "finderUid", "pickupLocation", "pickupInstructions", "ownerConfirmed", "finderConfirmed", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["match", "found_submission", "verification_request", "verification_approved", "recovery_confirmed", "status_update"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 600 },
+        "relatedMatchId": { "type": "string", "maxLength": 128 },
+        "relatedItemId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "type", "title", "message", "read", "createdAt"]
+    },
+    "AgentActivity": {
+      "title": "AgentActivity",
+      "description": "Multi-agent detective timeline event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentName": { "type": "string", "enum": ["Image Detective", "Description Detective", "Location Detective", "Time Detective", "Match Coordinator", "Verification Agent"] },
+        "action": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "relatedItemId": { "type": "string", "maxLength": 128 },
+        "confidence": { "type": "number" },
+        "mode": { "type": "string", "enum": ["gemini-ai", "heuristic-fallback"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "agentName", "action", "summary", "mode", "actorUid", "createdAt"]
+    },
+    "CampusLocation": {
+      "title": "CampusLocation",
+      "description": "Campus building or zone used by the Location Detective.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "zone": { "type": "string", "maxLength": 80 },
+        "buildingCode": { "type": "string", "maxLength": 30 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "zone", "buildingCode", "latitude", "longitude", "active", "createdAt", "updatedAt"]
+    },
+    "ItemCategory": {
+      "title": "ItemCategory",
+      "description": "Admin-managed item category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "active", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Administrative and verification audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents readable only by the owner or an administrator."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Administrator registry markers."
+    },
+    "/lost_items/{itemId}": {
+      "schema": { "$ref": "#/entities/LostItem" },
+      "description": "Public-safe lost item reports."
+    },
+    "/lost_items/{itemId}/private/{detailId}": {
+      "schema": { "$ref": "#/entities/PrivateItemDetails" },
+      "description": "Isolated private identifying details and contact preferences for a lost item."
+    },
+    "/found_items/{itemId}": {
+      "schema": { "$ref": "#/entities/FoundItem" },
+      "description": "Public-safe found item reports."
+    },
+    "/found_items/{itemId}/private/{detailId}": {
+      "schema": { "$ref": "#/entities/PrivateItemDetails" },
+      "description": "Isolated private custody details and identifying marks for a found item."
+    },
+    "/ai_matches/{matchId}": {
+      "schema": { "$ref": "#/entities/AiMatch" },
+      "description": "AI match candidates linking lost and found reports."
+    },
+    "/verification_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/VerificationSubmission" },
+      "description": "Ownership verification question answers and review decisions."
+    },
+    "/recovery_requests/{recoveryId}": {
+      "schema": { "$ref": "#/entities/RecoveryRequest" },
+      "description": "Private pickup coordination and dual-party confirmation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Per-user notifications."
+    },
+    "/agent_activities/{activityId}": {
+      "schema": { "$ref": "#/entities/AgentActivity" },
+      "description": "Multi-agent control center event feed."
+    },
+    "/campus_locations/{locationId}": {
+      "schema": { "$ref": "#/entities/CampusLocation" },
+      "description": "Campus zones and coordinates for proximity scoring."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ItemCategory" },
+      "description": "Item categories managed by administrators."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin and security audit trail."
+    }
+  }
+}
